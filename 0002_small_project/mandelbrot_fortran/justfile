@@ -112,6 +112,7 @@ cr:
 	rm -rf {{target_dir}}
 	mkdir -p {{target_dir}}
 	cmake -D CMAKE_BUILD_TYPE=Debug \
+          -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran \
 		  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 		  -G Ninja .
 	ninja
