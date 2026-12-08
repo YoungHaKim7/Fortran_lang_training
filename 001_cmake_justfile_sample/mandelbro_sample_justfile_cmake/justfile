@@ -1,0 +1,120 @@
+# Detect OS
+os := `uname`
+
+# project name
+project_name := `basename "$(pwd)"`
+full_project_name := `pwd`
+
+# gfortran
+gfortran_which := `which gfortran`
+git_which := `which git`
+cmake := `which cmake`
+
+# cmake settings(4.0)
+cmake_which := if os == "Linux" { \
+    cmake \
+  } else if os == "Darwin" { \
+    "/opt/homebrew/bin/cmake"
+  } else { \
+    cmake \
+  }
+
+# Source and target directories
+src_dir := "src"
+target_dir := "target"
+external_dir := "external"
+library_dir := external_dir + "/fortran-utils"
+
+# External library
+library_git := "https://github.com/certik/fortran-utils.git"
+
+# Files
+source := src_dir+"/main.f90"
+target := target_dir+"/"+project_name
+
+# --------------------------------------------------
+# Download external library
+# --------------------------------------------------
+
+clone:
+    mkdir -p {{external_dir}}
+    if [ ! -d "{{library_dir}}/.git" ]; then \
+        {{git_which}} clone --depth 1 {{library_git}} {{library_dir}}; \
+    else \
+        echo "fortran-utils already exists"; \
+    fi
+
+# Update external library
+update: clone
+    cd {{library_dir}} && {{git_which}} pull --ff-only
+
+# --------------------------------------------------
+# Build
+# --------------------------------------------------
+
+build: clone
+    rm -rf {{target_dir}}
+    mkdir -p {{target_dir}}/modules
+
+    {{gfortran_which}} \
+        -J{{target_dir}}/modules \
+        -I{{target_dir}}/modules \
+        -c {{library_dir}}/src/types.f90 \
+        -o {{target_dir}}/types.o
+
+    {{gfortran_which}} \
+        -J{{target_dir}}/modules \
+        -I{{target_dir}}/modules \
+        -c {{library_dir}}/src/constants.f90 \
+        -o {{target_dir}}/constants.o
+
+    {{gfortran_which}} \
+        -J{{target_dir}}/modules \
+        -I{{target_dir}}/modules \
+        -c {{library_dir}}/src/utils.f90 \
+        -o {{target_dir}}/utils.o
+
+    {{gfortran_which}} \
+        -J{{target_dir}}/modules \
+        -I{{target_dir}}/modules \
+        -c {{library_dir}}/src/mesh.f90 \
+        -o {{target_dir}}/mesh.o
+
+    {{gfortran_which}} \
+        -J{{target_dir}}/modules \
+        -I{{target_dir}}/modules \
+        src/*.f90 \
+        {{target_dir}}/*.o \
+        -o {{target}}
+
+# --------------------------------------------------
+# Run
+# --------------------------------------------------
+
+r: build
+    ./{{target}}
+
+# --------------------------------------------------
+# Clean
+# --------------------------------------------------
+
+clean:
+    rm -rf {{target_dir}} *.dat {{external_dir}}
+
+# Clean everything, including downloaded library
+distclean: clean
+    rm -rf {{external_dir}}
+
+
+# cmake compile(LinuxOS)
+cr:
+	just fm
+	rm -rf {{target_dir}}
+	mkdir -p {{target_dir}}
+	cmake -D CMAKE_BUILD_TYPE=Debug \
+          -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran \
+		  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+		  -G Ninja .
+	ninja
+	mv build.ninja CMakeCache.txt CMakeFiles cmake_install.cmake .ninja_deps .ninja_log debug {{target_dir}}
+	./{{target_dir}}/debug/{{project_name}}
