@@ -30,3 +30,11 @@ sudo apt install gfortran
 ```bash
 brew install fortls
 ```
+
+### fmt
+- https://fortran-lang.discourse.group/t/feedback-for-lfortran-fmt-to-format-fortran-source-code/281
+- https://github.com/lfortran/lfortran
+
+```
+$ lfortran fmt --spaces 4 integration_tests/program_01.f90 > test.f90
+```
