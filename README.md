@@ -20,3 +20,6 @@ https://fortran-lang.org
 ```
 sudo apt install gfortran
 ```
+
+### macOS
+- https://github.com/fxcoudert/gfortran-for-macOS/releases
