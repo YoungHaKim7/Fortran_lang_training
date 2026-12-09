@@ -1,5 +1,9 @@
 - https://github.com/lfortran/lfortran
 
+## LFortran Use Guide
+
+- https://docs.lfortran.org/en/usage/
+
 # Installation
 
 Use Pixi for development on Linux, macOS and Windows.
