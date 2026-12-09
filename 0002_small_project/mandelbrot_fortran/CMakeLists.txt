@@ -24,6 +24,12 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/certik/fortran-utils.git
     GIT_TAG master
     GIT_SHALLOW TRUE
+    # Only download the sources. The upstream CMakeLists.txt cannot be used
+    # as a subproject (it points CMAKE_USER_MAKE_RULES_OVERRIDE at
+    # ${CMAKE_SOURCE_DIR}/cmake/UserOverride.cmake), and we compile the few
+    # files we need ourselves below. A SOURCE_SUBDIR without a CMakeLists.txt
+    # stops FetchContent_MakeAvailable() from calling add_subdirectory().
+    SOURCE_SUBDIR sources-only
 )
 
 FetchContent_GetProperties(fortran_utils)

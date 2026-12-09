@@ -1,3 +1,4 @@
+justfile
 CMakeCache.txt
 CMakeFiles/
 _deps/
