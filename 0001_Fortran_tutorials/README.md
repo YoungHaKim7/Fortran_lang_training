@@ -23,29 +23,80 @@ Mike Shah
 # justfile(Fortran)
 
 ```justfile
+# Detect OS
+os := `uname`
+
+# project name
 project_name := `basename "$(pwd)"`
-# 
-# which gfortran
+full_project_name := `pwd`
+
+# gfortran
 gfortran_which := `which gfortran`
+git_which := `which git`
+cmake := `which cmake`
+
+# cmake settings(4.0)
+cmake_which := if os == "Linux" { \
+    cmake \
+  } else if os == "Darwin" { \
+    "/opt/homebrew/bin/cmake"
+  } else { \
+    cmake \
+  }
+
+# ar settings: Apple ld only links 8-byte aligned archives, which GNU ar
+# (Homebrew binutils) does not create, so use Apple's ar/ranlib on macOS
+ar_flags := if os == "Darwin" { \
+    "-DCMAKE_AR=/usr/bin/ar -DCMAKE_RANLIB=/usr/bin/ranlib" \
+  } else { \
+    "" \
+  }
 
 # Source and target directories
-src_dir := "./src"
-target_dir := "./target"
+src_dir := "src"
+target_dir := "target"
+
 
 # Files
-source := src_dir+"/hello.f90"
-target := target_dir+project_name
+source := src_dir+"/main.f90"
+target := target_dir+"/"+project_name
 
-# link file
-# link_obj := "src/carray.c"
+# --------------------------------------------------
+# Build
+# --------------------------------------------------
 
-# Common flags
-# ldflags_common := "-pedantic -pthread -pedantic-errors -lm -Wall -Wextra -ggdb"
+build:
+    rm -rf {{target_dir}}
+    mkdir -p {{target_dir}}
 
-# Fortran(GCC) compile
-r:
-	rm -rf target
-	mkdir -p target
-	{{gfortran_which}} -o {{target_dir}}/{{project_name}} {{source}}
-	{{target_dir}}/{{project_name}}
+    {{gfortran_which}} \
+        {{source}} \
+        -o {{target}}
+
+# --------------------------------------------------
+# Run
+# --------------------------------------------------
+
+r: build
+    ./{{target}}
+
+# --------------------------------------------------
+# Clean
+# --------------------------------------------------
+
+clean:
+    rm -rf {{target_dir}} *.dat 
+
+
+# cmake compile(LinuxOS / macOS)
+cr:
+	rm -rf {{target_dir}}
+	{{cmake_which}} -S . -B {{target_dir}} -G Ninja \
+		-D CMAKE_BUILD_TYPE=Debug \
+		-D CMAKE_Fortran_COMPILER={{gfortran_which}} \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+		{{ar_flags}}
+	{{cmake_which}} --build {{target_dir}}
+	./{{target_dir}}/mandelbrot
+
 ```
