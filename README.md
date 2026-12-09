@@ -23,3 +23,10 @@ sudo apt install gfortran
 
 ### macOS
 - https://github.com/fxcoudert/gfortran-for-macOS/releases
+
+### macOS (LSP)
+- https://formulae.brew.sh/formula/fortls
+
+```bash
+brew install fortls
+```
