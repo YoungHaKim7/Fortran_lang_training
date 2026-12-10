@@ -1,0 +1,2 @@
+- https://fortranwiki.org/fortran/show/GFortran
+- https://wg5-fortran.org/documents.html
