@@ -1,2 +1,3 @@
 - https://fortranwiki.org/fortran/show/GFortran
 - https://wg5-fortran.org/documents.html
+- https://zetcode.com/fortran/whats-new/
