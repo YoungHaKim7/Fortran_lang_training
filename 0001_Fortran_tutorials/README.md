@@ -10,15 +10,9 @@
 Cyprien Rusu
 - https://youtube.com/playlist?list=PLvkU6i2iQ2fprrVmmkNP_V36mh0BMnS5L&si=PhUxpWA_e9zl07Tc
 
-
-# Fortran - First Impression [Programming Languages Episode 20]
-Mike Shah
-- https://youtu.be/tWKF0yhPfzg?si=ci38kOndXtrx1QPf
-
-# C보다 빠른 Fortran 최적화의 비밀 (AI, GPU, 고성능 컴퓨팅 도구)
-개발자방16
-- https://youtu.be/uvLlzPtGr0Q?si=Iufy79P3PRvjL3Yz
-
+# 유튜브 영상 모음(261210)
+- [Fortran - First Impression | Programming Languages Episode 20 | Mike Shah](https://youtu.be/tWKF0yhPfzg?si=ci38kOndXtrx1QPf)
+- [C보다 빠른 Fortran 최적화의 비밀 (AI, GPU, 고성능 컴퓨팅 도구) | 개발자방16](https://youtu.be/uvLlzPtGr0Q?si=Iufy79P3PRvjL3Yz)
 
 # justfile(Fortran)
 
@@ -97,6 +91,27 @@ cr:
 		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 		{{ar_flags}}
 	{{cmake_which}} --build {{target_dir}}
-	./{{target_dir}}/mandelbrot
+	./{{target_dir}}/{{project_name}}
 
+# cmake compile(RelWithDebInfo / LinuxOS / macOS)
+cr2:
+	rm -rf {{target_dir}}
+	{{cmake_which}} -S . -B {{target_dir}} -G Ninja \
+		-D CMAKE_BUILD_TYPE=RelWithDebInfo \
+		-D CMAKE_Fortran_COMPILER={{gfortran_which}} \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+		{{ar_flags}}
+	{{cmake_which}} --build {{target_dir}}
+	./{{target_dir}}/{{project_name}}
+
+# cmake compile(Release / LinuxOS / macOS)
+cr3:
+	rm -rf {{target_dir}}
+	{{cmake_which}} -S . -B {{target_dir}} -G Ninja \
+		-D CMAKE_BUILD_TYPE=Release \
+		-D CMAKE_Fortran_COMPILER={{gfortran_which}} \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+		{{ar_flags}}
+	{{cmake_which}} --build {{target_dir}}
+	./{{target_dir}}/{{project_name}}
 ```
